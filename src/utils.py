@@ -112,8 +112,13 @@ class GPT4:
         self.max_tokens = max_tokens
         self.n = n
         self.stop = stop
+        # Route to local vLLM (baseline mode); imports defaults from local_llm.py.
+        from local_llm import VLLM_BASE_URL as _vllm_url, VLLM_MODEL as _vllm_model, LocalLLM
+        self._local = LocalLLM(engine=_vllm_model, temp=temp, max_tokens=max_tokens, n=n, stop=stop)
 
     def generate(self, query_prompt):
+        if self._local is not None:
+            return self._local.generate(query_prompt)
         complete = False
         ntries = 0
         while not complete:
@@ -138,7 +143,7 @@ class GPT4:
         else:
             responses = [choice["message"]["content"].strip() for choice in raw_responses["choices"]]
         return responses
-        
+
     def extract_re(self, query_prompt):
         outs = self.generate(query_prompt)
         # breakpoint()

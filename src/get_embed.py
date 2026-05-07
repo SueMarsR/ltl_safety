@@ -17,9 +17,14 @@ class GPT3:
         self.max_tokens = max_tokens
         self.n = n
         self.stop = stop
+        # Always use local sentence-transformer embedder (no API key needed).
+        from local_llm import LocalEmbedder
+        self._local_embed = LocalEmbedder()
 
     @retry(wait=wait_random_exponential(min=1, max=20), stop=stop_after_attempt(6))
     def get_embedding(self, text):  # engines must match when compare two embeddings
+        if self._local_embed is not None:
+            return self._local_embed.get_embedding(text)
         text = text.replace("\n", " ")  # replace newlines, which can negatively affect performance
         embedding = openai.Embedding.create(
             input=[text],

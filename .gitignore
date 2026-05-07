@@ -8,3 +8,10 @@ virtualhome_v2.3.0/__pycache__
 virtualhome_v2.3.0/simulation/Output
 .DS_Store
 port_8080.txt
+
+# Python bytecode
+*.pyc
+**/__pycache__/
+
+# Local results uploaded to HF dataset SueMintony/embodied-agents-results
+results/
